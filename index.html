@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload — Image Host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch(e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── COLOR SYSTEM ── */
+:root{
+  --mono:'SFMono-Regular','Cascadia Code','Consolas',monospace;
+  --serif:'Source Serif 4','Georgia',serif;
+  --sans:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --radius:8px;
+  --red:#e74c3c;
+  --green:#2ecc71;
+}
+
+[data-theme="dark"]{
+  --bg:#0d0d0d;
+  --surface:#161616;
+  --surface-raised:#1e1e1e;
+  --border:#262626;
+  --border-hover:#404040;
+  --border-focus:#737373;
+  --text:#f5f5f5;
+  --text-secondary:#a3a3a3;
+  --text-tertiary:#666666;
+  --accent:#f5f5f5;
+  --accent-hover:#e5e5e5;
+  --btn-text:#0d0d0d;
+  --input-bg:#141414;
+  --error-bg:rgba(231,76,60,.08);
+  --error-border:rgba(231,76,60,.22);
+  --copy-done-bg:rgba(46,204,113,.12);
+  --overlay-bg:rgba(0,0,0,.65);
+  --toast-bg:#f5f5f5;
+  --toast-text:#0d0d0d;
+  --kbd-bg:#222;
+  --remove-hover-bg:rgba(231,76,60,.15);
+  --drop-hover-bg:rgba(255,255,255,.02);
+  --tab-hover-bg:rgba(255,255,255,.05);
+  --outline-hover-bg:rgba(255,255,255,.04);
+  --track-bg:#222;
+  --preview-bg:#111;
+  --history-bg:#181818;
+  --modal-backdrop:rgba(0,0,0,.75);
+}
+
+[data-theme="light"]{
+  --bg:#fafafa;
+  --surface:#ffffff;
+  --surface-raised:#ffffff;
+  --border:#e5e5e5;
+  --border-hover:#b3b3b3;
+  --border-focus:#171717;
+  --text:#171717;
+  --text-secondary:#737373;
+  --text-tertiary:#a3a3a3;
+  --accent:#171717;
+  --accent-hover:#333333;
+  --btn-text:#ffffff;
+  --input-bg:#f5f5f5;
+  --error-bg:#fef2f2;
+  --error-border:#fecaca;
+  --copy-done-bg:#f0fdf4;
+  --overlay-bg:rgba(0,0,0,.45);
+  --toast-bg:#171717;
+  --toast-text:#ffffff;
+  --kbd-bg:#f0f0f0;
+  --remove-hover-bg:#fee2e2;
+  --drop-hover-bg:#fcfcfc;
+  --tab-hover-bg:#f5f5f5;
+  --outline-hover-bg:#f5f5f5;
+  --track-bg:#e5e5e5;
+  --preview-bg:#f5f5f5;
+  --history-bg:#f5f5f5;
+  --modal-backdrop:rgba(0,0,0,.4);
+}
+
+html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+body{
+  font-family:var(--sans);
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.5;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  transition:background .2s ease,color .2s ease;
+}
+
+/* ── HEADER ── */
+.site-header{
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  position:sticky;
+  top:0;
+  z-index:40;
+  transition:background .2s ease,border-color .2s ease;
+}
+.site-header-inner{
+  max-width:720px;
+  margin:0 auto;
+  padding:0 20px;
+  height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.logo{
+  font-family:var(--serif);
+  font-size:1.1rem;
+  font-weight:600;
+  color:var(--text);
+  text-decoration:none;
+  letter-spacing:-.02em;
+}
+
+.header-right{display:flex;gap:18px;align-items:center}
+.header-right a{
+  font-size:.8125rem;
+  color:var(--text-secondary);
+  text-decoration:none;
+  transition:color .15s;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.header-right a:hover{color:var(--text)}
+
+.theme-toggle{
+  width:32px;height:32px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:transparent;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-secondary);
+  transition:border-color .15s,color .15s;
+  flex-shrink:0;
+}
+.theme-toggle:hover{border-color:var(--border-hover);color:var(--text)}
+.theme-toggle svg{width:15px;height:15px}
+.icon-sun,.icon-moon{display:none}
+[data-theme="dark"] .icon-sun{display:block}
+[data-theme="light"] .icon-moon{display:block}
+
+/* ── MAIN ── */
+main{
+  max-width:720px;
+  margin:0 auto;
+  padding:40px 20px 80px;
+  width:100%;
+  flex:1;
+}
+
+.page-title{
+  font-family:var(--serif);
+  font-size:1.75rem;
+  font-weight:600;
+  letter-spacing:-.03em;
+  line-height:1.25;
+}
+.page-subtitle{
+  color:var(--text-secondary);
+  font-size:.875rem;
+  margin-top:6px;
+}
+
+/* ── TABS ── */
+.mode-switch{
+  display:inline-flex;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin-top:28px;
+}
+.mode-btn{
+  padding:8px 18px;
+  font-size:.8125rem;
+  font-weight:500;
+  font-family:var(--sans);
+  background:var(--surface);
+  border:none;
+  color:var(--text-secondary);
+  cursor:pointer;
+  transition:background .15s,color .15s;
+  line-height:1;
+}
+.mode-btn+.mode-btn{border-left:1px solid var(--border)}
+.mode-btn.active{background:var(--accent);color:var(--btn-text)}
+.mode-btn:hover:not(.active){background:var(--tab-hover-bg);color:var(--text)}
+
+/* ── PANELS ── */
+.panel{display:none;margin-top:20px}
+.panel.active{display:block}
+
+/* ── DROP ZONE ── */
+.drop-zone{
+  border:1.5px dashed var(--border);
+  border-radius:var(--radius);
+  padding:48px 20px;
+  text-align:center;
+  cursor:pointer;
+  transition:border-color .2s,background .2s;
+  position:relative;
+  background:var(--surface);
+}
+.drop-zone:hover,.drop-zone.over{
+  border-color:var(--border-hover);
+  background:var(--drop-hover-bg);
+}
+.drop-zone input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;
+}
+.drop-zone svg{width:28px;height:28px;color:var(--text-tertiary);margin-bottom:12px}
+.dz-heading{font-size:.875rem;font-weight:500}
+.dz-sub{font-size:.8rem;color:var(--text-tertiary);margin-top:3px}
+
+.shortcut-hint{
+  font-size:.75rem;
+  color:var(--text-tertiary);
+  margin-top:10px;
+}
+.shortcut-hint kbd{
+  display:inline-block;
+  padding:1px 5px;
+  font-size:.6875rem;
+  font-family:var(--mono);
+  border:1px solid var(--border);
+  border-radius:3px;
+  background:var(--kbd-bg);
+  line-height:1.4;
+}
+
+/* ── FILE CARD ── */
+.file-card{
+  display:none;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-top:14px;
+}
+.file-card.show{display:flex}
+.file-card img{
+  width:44px;height:44px;
+  object-fit:cover;
+  border-radius:6px;
+  border:1px solid var(--border);
+  flex-shrink:0;
+  background:var(--input-bg);
+}
+.fc-info{flex:1;min-width:0}
+.fc-name{
+  font-size:.8125rem;
+  font-weight:500;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fc-size{font-size:.75rem;color:var(--text-tertiary)}
+.fc-remove{
+  width:30px;height:30px;
+  border:none;background:none;
+  cursor:pointer;
+  color:var(--text-tertiary);
+  display:flex;align-items:center;justify-content:center;
+  border-radius:6px;
+  transition:background .15s,color .15s;
+  flex-shrink:0;
+}
+.fc-remove:hover{background:var(--remove-hover-bg);color:var(--red)}
+
+/* ── URL INPUT ── */
+.url-row{display:flex;gap:8px}
+.url-row input{
+  flex:1;
+  padding:10px 14px;
+  font-size:.8125rem;
+  font-family:var(--sans);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--input-bg);
+  color:var(--text);
+  outline:none;
+  transition:border-color .15s;
+}
+.url-row input::placeholder{color:var(--text-tertiary)}
+.url-row input:focus{border-color:var(--border-focus)}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 20px;
+  font-size:.8125rem;
+  font-weight:500;
+  font-family:var(--sans);
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:background .15s,opacity .15s,border-color .15s;
+  line-height:1;
+  text-decoration:none;
+  border:none;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:var(--btn-text)}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover)}
+.btn-primary:disabled{opacity:.3;cursor:not-allowed}
+.btn-outline{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text);
+}
+.btn-outline:hover{border-color:var(--border-hover);background:var(--outline-hover-bg)}
+.btn-full{width:100%;margin-top:16px}
+
+/* ── PROGRESS ── */
+.progress-area{
+  display:none;
+  margin-top:16px;
+  padding:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+}
+.progress-area.show{display:block}
+.progress-track{
+  height:3px;
+  background:var(--track-bg);
+  border-radius:2px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:var(--accent);
+  border-radius:2px;
+  animation:slide 1.4s ease-in-out infinite;
+}
+@keyframes slide{
+  0%{width:0;margin-left:0}
+  50%{width:50%;margin-left:25%}
+  100%{width:0;margin-left:100%}
+}
+.progress-label{
+  font-size:.8rem;
+  color:var(--text-secondary);
+  margin-top:8px;
+  text-align:center;
+}
+
+/* ── ERROR ── */
+.error-bar{
+  display:none;
+  padding:10px 14px;
+  background:var(--error-bg);
+  border:1px solid var(--error-border);
+  border-radius:var(--radius);
+  color:var(--red);
+  font-size:.8rem;
+  margin-top:14px;
+  line-height:1.5;
+}
+.error-bar.show{display:block}
+
+/* ── RESULT ── */
+.result-section{
+  display:none;
+  margin-top:28px;
+}
+.result-section.show{display:block;animation:fadeIn .3s ease}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.result-header{
+  display:flex;align-items:center;gap:6px;
+  margin-bottom:16px;
+}
+.result-header svg{width:16px;height:16px;color:var(--green);flex-shrink:0}
+.result-header span{font-size:.8125rem;font-weight:500;color:var(--green)}
+
+.result-preview{
+  width:100%;
+  border-radius:var(--radius);
+  overflow:hidden;
+  border:1px solid var(--border);
+  background:var(--preview-bg);
+  margin-bottom:20px;
+}
+.result-preview img{
+  display:block;
+  max-width:100%;
+  max-height:340px;
+  margin:0 auto;
+  object-fit:contain;
+}
+
+.link-field{margin-bottom:12px}
+.link-field label{
+  display:block;
+  font-size:.6875rem;
+  font-weight:500;
+  color:var(--text-tertiary);
+  margin-bottom:4px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.lf-row{display:flex;gap:6px}
+.link-field input{
+  flex:1;
+  padding:8px 10px;
+  font-size:.8rem;
+  font-family:var(--mono);
+  background:var(--input-bg);
+  border:1px solid var(--border);
+  border-radius:6px;
+  color:var(--text);
+  outline:none;
+  min-width:0;
+}
+.link-field input:focus{border-color:var(--border-focus)}
+
+.copy-btn{
+  padding:8px 12px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.75rem;
+  font-weight:500;
+  font-family:var(--sans);
+  color:var(--text-secondary);
+  transition:border-color .15s,color .15s,background .15s;
+  white-space:nowrap;
+}
+.copy-btn:hover{border-color:var(--border-hover);color:var(--text)}
+.copy-btn.done{border-color:var(--green);color:var(--green);background:var(--copy-done-bg)}
+
+.result-actions{
+  display:flex;gap:8px;
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px solid var(--border);
+}
+
+/* ── HISTORY ── */
+.history-section{
+  margin-top:48px;
+  display:none;
+}
+.history-section.show{display:block}
+.history-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  margin-bottom:14px;
+}
+.history-head h2{
+  font-family:var(--serif);
+  font-size:1rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+}
+.history-clear{
+  font-size:.75rem;
+  color:var(--text-tertiary);
+  background:none;border:none;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:2px;
+  transition:color .15s;
+}
+.history-clear:hover{color:var(--red)}
+.history-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+  gap:6px;
+}
+.history-item{
+  position:relative;
+  aspect-ratio:1;
+  border-radius:6px;
+  overflow:hidden;
+  cursor:pointer;
+  border:1px solid var(--border);
+  background:var(--history-bg);
+}
+.history-item img{
+  width:100%;height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .25s ease;
+}
+.history-item:hover img{transform:scale(1.04)}
+.hi-overlay{
+  position:absolute;inset:0;
+  background:var(--overlay-bg);
+  opacity:0;
+  transition:opacity .2s ease;
+  display:flex;align-items:center;justify-content:center;
+}
+.history-item:hover .hi-overlay{opacity:1}
+.hi-overlay span{
+  font-size:.6875rem;
+  font-weight:500;
+  color:#fff;
+  background:rgba(0,0,0,.5);
+  padding:4px 10px;
+  border-radius:4px;
+}
+
+/* ── MODAL PREVIEW (HISTORY DETAIL) ── */
+.modal-backdrop{
+  position:fixed;inset:0;
+  background:var(--modal-backdrop);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  animation:fadeIn .2s ease;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  max-width:480px;
+  width:100%;
+  padding:20px;
+  box-shadow:0 12px 32px rgba(0,0,0,.25);
+  animation:modalScale .2s ease;
+}
+@keyframes modalScale{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.modal-title{
+  font-size:.875rem;
+  font-weight:600;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:320px;
+}
+.modal-close{
+  background:none;border:none;color:var(--text-tertiary);
+  cursor:pointer;width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:4px;
+}
+.modal-close:hover{color:var(--text);background:var(--tab-hover-bg)}
+.modal-img-wrap{
+  border-radius:6px;
+  overflow:hidden;
+  background:var(--preview-bg);
+  border:1px solid var(--border);
+  margin-bottom:14px;
+}
+.modal-img-wrap img{
+  width:100%;max-height:240px;object-fit:contain;display:block;
+}
+.modal-actions{
+  display:flex;gap:8px;margin-top:14px;
+}
+.modal-actions .btn{flex:1}
+
+/* ── FOOTER ── */
+.site-footer{
+  border-top:1px solid var(--border);
+  background:var(--surface);
+  padding:24px 20px;
+  text-align:center;
+  font-size:.8125rem;
+  color:var(--text-tertiary);
+  transition:background .2s ease,border-color .2s ease;
+}
+.footer-inner{
+  max-width:720px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.footer-links{
+  display:flex;
+  gap:16px;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.footer-links a{
+  color:var(--text-secondary);
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:color .15s;
+}
+.footer-links a:hover{color:var(--text)}
+.footer-links svg{width:14px;height:14px;flex-shrink:0}
+.footer-copy{font-size:.75rem;color:var(--text-tertiary)}
+
+/* ── TOAST ── */
+.notify{
+  position:fixed;
+  bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  padding:9px 18px;
+  background:var(--toast-bg);
+  color:var(--toast-text);
+  font-size:.8rem;
+  font-weight:500;
+  border-radius:var(--radius);
+  opacity:0;
+  transition:transform .25s ease,opacity .25s ease;
+  pointer-events:none;
+  z-index:150;
+  white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+.notify.visible{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+/* ═══ RESPONSIVE ═══ */
+
+/* Mobile: up to 480px */
+@media(max-width:480px){
+  .site-header-inner{padding:0 14px;height:48px}
+  .logo{font-size:.95rem}
+  .header-right a span{display:none}
+  .header-right{gap:12px}
+
+  main{padding:28px 14px 60px}
+  .page-title{font-size:1.35rem}
+  .page-subtitle{font-size:.8rem}
+  .mode-switch{margin-top:22px;width:100%;display:flex}
+  .mode-btn{flex:1;padding:8px;font-size:.75rem;text-align:center}
+  .panel{margin-top:16px}
+
+  .drop-zone{padding:36px 14px}
+  .drop-zone svg{width:24px;height:24px;margin-bottom:10px}
+  .dz-heading{font-size:.8rem}
+  .dz-sub{font-size:.75rem}
+
+  .file-card{padding:10px 12px;gap:10px}
+  .file-card img{width:40px;height:40px}
+  .fc-name{font-size:.8rem}
+
+  .url-row{flex-direction:column}
+  .url-row .btn{width:100%}
+
+  .btn{padding:10px 16px;font-size:.8rem}
+  .btn-full{margin-top:14px}
+
+  .result-preview img{max-height:220px}
+  .lf-row{flex-direction:column}
+  .link-field input{font-size:.75rem;padding:9px 10px}
+  .copy-btn{width:100%;justify-content:center;padding:9px}
+
+  .result-actions{flex-direction:column}
+  .result-actions .btn{width:100%}
+
+  .history-grid{grid-template-columns:repeat(3,1fr);gap:4px}
+  .history-head h2{font-size:.9rem}
+
+  .modal{padding:16px}
+  .modal-actions{flex-direction:column}
+
+  .footer-links{gap:12px;font-size:.75rem}
+}
+
+/* Tablet: 481px to 768px */
+@media(min-width:481px) and (max-width:768px){
+  main{padding:36px 20px 70px}
+  .page-title{font-size:1.5rem}
+
+  .drop-zone{padding:44px 20px}
+
+  .result-preview img{max-height:280px}
+  .lf-row{gap:6px}
+
+  .history-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+}
+
+/* Desktop: 769px+ */
+@media(min-width:769px){
+  .page-title{font-size:1.75rem}
+  .history-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a href="#" class="logo" onclick="location.reload();return false">imgup</a>
+    <div class="header-right">
+      <a href="https://imgbb.com" target="_blank" rel="noopener noreferrer"><span>ImgBB</span></a>
+      <a href="https://api.saipulanuar.eu.org" target="_blank" rel="noopener noreferrer"><span>API</span></a>
+      <a href="https://github.com/andrizre" target="_blank" rel="noopener noreferrer" title="GitHub andrizre">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button class="theme-toggle" onclick="ThemeManager.toggle()" title="Ganti Tema" aria-label="Toggle dark/light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Upload your images.</h1>
+  <p class="page-subtitle">Get permanent direct links for forums, blogs, and social media.</p>
+
+  <div class="mode-switch" role="tablist">
+    <button class="mode-btn active" data-mode="file" role="tab" onclick="App.switchMode('file')">Upload file</button>
+    <button class="mode-btn" data-mode="url" role="tab" onclick="App.switchMode('url')">From URL</button>
+  </div>
+
+  <!-- FILE PANEL -->
+  <div class="panel active" id="panel-file">
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <div class="dz-heading">Drag and drop or click to browse</div>
+      <div class="dz-sub">PNG, JPG, GIF, WEBP &mdash; up to 32 MB</div>
+    </div>
+    <p class="shortcut-hint" id="shortcutHint">Press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste from clipboard</p>
+
+    <div class="file-card" id="fileCard">
+      <img id="fileThumb" src="" alt="Thumbnail">
+      <div class="fc-info">
+        <div class="fc-name" id="fileName"></div>
+        <div class="fc-size" id="fileSize"></div>
+      </div>
+      <button class="fc-remove" onclick="App.clearFile()" title="Remove file" aria-label="Remove selected file">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="btnUploadFile" disabled onclick="App.uploadFile()">Upload</button>
+  </div>
+
+  <!-- URL PANEL -->
+  <div class="panel" id="panel-url">
+    <div class="url-row">
+      <input type="url" id="urlInput" placeholder="https://example.com/photo.jpg" oninput="App.checkUrl()">
+      <button class="btn btn-primary" id="btnUploadUrl" disabled onclick="App.uploadUrl()">Upload</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-area" id="progressArea">
+    <div class="progress-track"><div class="progress-fill"></div></div>
+    <div class="progress-label" id="progressLabel">Uploading&hellip;</div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-bar" id="errorBar"></div>
+
+  <!-- RESULT -->
+  <section class="result-section" id="resultSection">
+    <div class="result-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>Upload complete</span>
+    </div>
+
+    <div class="result-preview"><img id="resultImg" src="" alt="Uploaded image"></div>
+
+    <div class="link-field">
+      <label>Direct link</label>
+      <div class="lf-row">
+        <input type="text" id="lnkDirect" readonly>
+        <button class="copy-btn" onclick="App.copy('lnkDirect',this)">Copy</button>
+      </div>
+    </div>
+    <div class="link-field">
+      <label>HTML</label>
+      <div class="lf-row">
+        <input type="text" id="lnkHtml" readonly>
+        <button class="copy-btn" onclick="App.copy('lnkHtml',this)">Copy</button>
+      </div>
+    </div>
+    <div class="link-field">
+      <label>Markdown</label>
+      <div class="lf-row">
+        <input type="text" id="lnkMd" readonly>
+        <button class="copy-btn" onclick="App.copy('lnkMd',this)">Copy</button>
+      </div>
+    </div>
+    <div class="link-field">
+      <label>BBCode</label>
+      <div class="lf-row">
+        <input type="text" id="lnkBb" readonly>
+        <button class="copy-btn" onclick="App.copy('lnkBb',this)">Copy</button>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <a class="btn btn-outline" id="openBtn" href="#" target="_blank" rel="noopener noreferrer">Open image</a>
+      <button class="btn btn-outline" onclick="App.reset()">Upload another</button>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="history-section" id="historySection">
+    <div class="history-head">
+      <h2>Recent uploads</h2>
+      <button class="history-clear" onclick="HistoryStore.clear()">Clear all</button>
+    </div>
+    <div class="history-grid" id="historyGrid"></div>
+  </section>
+</main>
+
+<!-- MODAL PREVIEW (HISTORY ITEM) -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="App.closeModal(event)">
+  <div class="modal" id="modalDialog">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Image Details</div>
+      <button class="modal-close" onclick="App.closeModalDirect()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-img-wrap">
+      <img id="modalImg" src="" alt="Detail preview">
+    </div>
+    <div class="link-field">
+      <label>Direct link</label>
+      <div class="lf-row">
+        <input type="text" id="modalLnk" readonly>
+        <button class="copy-btn" onclick="App.copy('modalLnk',this)">Copy</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <a class="btn btn-outline" id="modalOpenBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+      <button class="btn btn-outline" id="modalDeleteBtn" onclick="App.deleteModalItem()" style="color:var(--red);border-color:rgba(231,76,60,.3)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="https://github.com/andrizre" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        andrizre
+      </a>
+      <span>&bull;</span>
+      <a href="https://imgbb.com" target="_blank" rel="noopener noreferrer">ImgBB</a>
+      <span>&bull;</span>
+      <a href="https://api.saipulanuar.eu.org" target="_blank" rel="noopener noreferrer">API</a>
+    </div>
+    <div class="footer-copy">&copy; 2025 &mdash; Minimalist Image Host</div>
+  </div>
+</footer>
+
+<div class="notify" id="notify"></div>
+
+<script>
+/**
+ * ─────────────────────────────────────────────────────────
+ * STRUCTURED LOGIC & STORAGE ARCHITECTURE
+ * ─────────────────────────────────────────────────────────
+ */
+
+/* ── 1. STORAGE LAYER (Safe, isolated, validated) ── */
+const Storage = {
+  get(key, fallback = null) {
+    try {
+      const val = localStorage.getItem(key);
+      return val !== null ? JSON.parse(val) : fallback;
+    } catch (e) {
+      console.warn('Storage read error:', e);
+      return fallback;
+    }
+  },
+  set(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      console.warn('Storage write error:', e);
+      return false;
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {}
+  }
+};
+
+/* ── 2. THEME MANAGER ── */
+const ThemeManager = {
+  KEY: 'theme',
+  init() {
+    const saved = Storage.get(this.KEY, 'dark');
+    document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+  },
+  toggle() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    Storage.set(this.KEY, next);
+  }
+};
+
+/* ── 3. HISTORY STORE (Handles uploads metadata) ── */
+const HistoryStore = {
+  KEY: 'img_hist',
+  MAX_ITEMS: 30,
+
+  getAll() {
+    const raw = Storage.get(this.KEY, []);
+    if (!Array.isArray(raw)) return [];
+    // Sanitize and validate items
+    return raw.filter(item => item && typeof item.url === 'string' && item.url.startsWith('http'));
+  },
+
+  add(entry) {
+    if (!entry || !entry.url) return;
+    const item = {
+      url: String(entry.url).trim(),
+      filename: String(entry.filename || 'image').trim(),
+      type: String(entry.type || '').trim(),
+      size: typeof entry.size === 'number' ? entry.size : null,
+      ts: Date.now()
+    };
+    // Deduplicate by URL
+    const list = this.getAll().filter(x => x.url !== item.url);
+    list.unshift(item);
+    if (list.length > this.MAX_ITEMS) list.length = this.MAX_ITEMS;
+    Storage.set(this.KEY, list);
+    this.render();
+  },
+
+  remove(url) {
+    const list = this.getAll().filter(x => x.url !== url);
+    Storage.set(this.KEY, list);
+    this.render();
+  },
+
+  clear() {
+    Storage.remove(this.KEY);
+    this.render();
+    Toast.show('History cleared');
+  },
+
+  render() {
+    const list = this.getAll();
+    const sec = document.getElementById('historySection');
+    const grid = document.getElementById('historyGrid');
+
+    if (!list.length) {
+      sec.classList.remove('show');
+      grid.innerHTML = '';
+      return;
+    }
+
+    sec.classList.add('show');
+    grid.innerHTML = list.map((item, idx) => {
+      const safeUrl = item.url.replace(/"/g, '&quot;');
+      const safeName = (item.filename || 'image').replace(/"/g, '&quot;');
+      return '<div class="history-item" onclick="App.openModal(' + idx + ')" title="' + safeName + '">' +
+        '<img src="' + safeUrl + '" alt="' + safeName + '" loading="lazy" onerror="HistoryStore.handleBroken(this, \'' + safeUrl.replace(/'/g, "\\'") + '\')">' +
+        '<div class="hi-overlay"><span>View</span></div>' +
+      '</div>';
+    }).join('');
+  },
+
+  handleBroken(imgEl, url) {
+    // Gracefully remove broken image from storage and DOM
+    const parent = imgEl.closest('.history-item');
+    if (parent) parent.remove();
+    const list = this.getAll().filter(x => x.url !== url);
+    Storage.set(this.KEY, list);
+    if (!list.length) {
+      document.getElementById('historySection').classList.remove('show');
+    }
+  }
+};
+
+/* ── 4. TOAST NOTIFICATION ── */
+const Toast = {
+  timer: null,
+  show(msg) {
+    const el = document.getElementById('notify');
+    el.textContent = msg;
+    el.classList.add('visible');
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => el.classList.remove('visible'), 2200);
+  }
+};
+
+/* ── 5. MAIN APPLICATION LOGIC ── */
+const App = {
+  API: 'https://api.saipulanuar.eu.org/api/tools/upload',
+  currentFile: null,
+  modalActiveUrl: null,
+
+  init() {
+    ThemeManager.init();
+    HistoryStore.render();
+    this.bindEvents();
+  },
+
+  bindEvents() {
+    const dz = document.getElementById('dropZone');
+    const fi = document.getElementById('fileInput');
+
+    ['dragenter', 'dragover'].forEach(e => {
+      dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(e => {
+      dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove('over'); });
+    });
+
+    dz.addEventListener('drop', ev => {
+      if (ev.dataTransfer.files.length) this.handleSelectedFile(ev.dataTransfer.files[0]);
+    });
+    fi.addEventListener('change', () => {
+      if (fi.files.length) this.handleSelectedFile(fi.files[0]);
+    });
+
+    // Clipboard Paste Listener
+    document.addEventListener('paste', ev => {
+      const items = ev.clipboardData?.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type.startsWith('image/')) {
+          ev.preventDefault();
+          this.switchMode('file');
+          this.handleSelectedFile(it.getAsFile());
+          break;
+        }
+      }
+    });
+
+    // Keyboard ESC to close modal
+    document.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') this.closeModalDirect();
+    });
+  },
+
+  switchMode(mode) {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + mode).classList.add('active');
+    this.hideError();
+  },
+
+  handleSelectedFile(f) {
+    if (!f || !f.type.startsWith('image/')) {
+      return this.showError('That file is not a supported image format.');
+    }
+    if (f.size > 32 * 1024 * 1024) {
+      return this.showError('File exceeds the 32 MB limit.');
+    }
+
+    this.currentFile = f;
+    this.hideError();
+
+    document.getElementById('fileName').textContent = f.name;
+    document.getElementById('fileSize').textContent = this.formatSize(f.size);
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('fileThumb').src = e.target.result;
+    };
+    reader.readAsDataURL(f);
+
+    document.getElementById('fileCard').classList.add('show');
+    document.getElementById('dropZone').style.display = 'none';
+    document.getElementById('shortcutHint').style.display = 'none';
+    document.getElementById('btnUploadFile').disabled = false;
+  },
+
+  clearFile() {
+    this.currentFile = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('fileCard').classList.remove('show');
+    document.getElementById('dropZone').style.display = '';
+    document.getElementById('shortcutHint').style.display = '';
+    document.getElementById('btnUploadFile').disabled = true;
+    this.hideError();
+  },
+
+  checkUrl() {
+    const v = document.getElementById('urlInput').value.trim();
+    const isValid = v.length > 5 && /^https?:\/\//i.test(v);
+    document.getElementById('btnUploadUrl').disabled = !isValid;
+  },
+
+  async uploadFile() {
+    if (!this.currentFile) return;
+    this.setLoading(true, 'Uploading file&hellip;');
+    this.hideError();
+
+    try {
+      const fd = new FormData();
+      fd.append('image', this.currentFile);
+
+      const r = await fetch(this.API, { method: 'POST', body: fd });
+      const d = await r.json();
+
+      if (d.status && d.result?.url) {
+        return this.showResult(d.result, this.currentFile.name, this.currentFile.size);
+      }
+
+      // Fallback: convert file to Base64 and send via GET ?url=
+      const b64 = await this.toDataURL(this.currentFile);
+      const r2 = await fetch(this.API + '?url=' + encodeURIComponent(b64));
+      const d2 = await r2.json();
+
+      if (d2.status && d2.result?.url) {
+        return this.showResult(d2.result, this.currentFile.name, this.currentFile.size);
+      }
+
+      const errMsg = typeof d2.result === 'string' ? d2.result :
+                     typeof d.result === 'string' ? d.result :
+                     'Upload failed. Please try again.';
+      this.showError(errMsg);
+    } catch (err) {
+      this.showError('Could not connect to the upload server. Check your internet connection.');
+    } finally {
+      this.setLoading(false);
+    }
+  },
+
+  async uploadUrl() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) return;
+
+    this.setLoading(true, 'Fetching & uploading image from URL&hellip;');
+    this.hideError();
+
+    try {
+      const r = await fetch(this.API + '?url=' + encodeURIComponent(url));
+      const d = await r.json();
+
+      if (d.status && d.result?.url) {
+        return this.showResult(d.result);
+      }
+
+      const errMsg = typeof d.result === 'string' ? d.result : 'Upload failed. Please check the image URL and try again.';
+      this.showError(errMsg);
+    } catch (err) {
+      this.showError('Could not connect to the upload server. Check your internet connection.');
+    } finally {
+      this.setLoading(false);
+    }
+  },
+
+  toDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  },
+
+  showResult(result, fallbackName = 'image', fallbackSize = null) {
+    this.setLoading(false);
+    const url = result.url;
+
+    document.getElementById('resultImg').src = url;
+    document.getElementById('lnkDirect').value = url;
+    document.getElementById('lnkHtml').value = '<img src="' + url + '" alt="image">';
+    document.getElementById('lnkMd').value = '![image](' + url + ')';
+    document.getElementById('lnkBb').value = '[img]' + url + '[/img]';
+    document.getElementById('openBtn').href = url;
+
+    document.getElementById('resultSection').classList.add('show');
+
+    // Save structured entry to history store
+    HistoryStore.add({
+      url: url,
+      filename: result.filename || fallbackName,
+      type: result.type || '',
+      size: fallbackSize
+    });
+
+    // Auto copy link
+    navigator.clipboard?.writeText(url).catch(() => {});
+    Toast.show('Link copied to clipboard');
+
+    // Smooth scroll down to result
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  },
+
+  reset() {
+    document.getElementById('resultSection').classList.remove('show');
+    this.clearFile();
+    document.getElementById('urlInput').value = '';
+    this.checkUrl();
+    this.hideError();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  setLoading(on, label = 'Uploading&hellip;') {
+    document.getElementById('progressLabel').innerHTML = label;
+    document.getElementById('progressArea').classList.toggle('show', on);
+    document.getElementById('btnUploadFile').disabled = on;
+    document.getElementById('btnUploadUrl').disabled = on;
+  },
+
+  showError(msg) {
+    const el = document.getElementById('errorBar');
+    el.textContent = msg;
+    el.classList.add('show');
+  },
+
+  hideError() {
+    document.getElementById('errorBar').classList.remove('show');
+  },
+
+  formatSize(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+  },
+
+  async copy(inputId, btn) {
+    const val = document.getElementById(inputId).value;
+    try {
+      await navigator.clipboard.writeText(val);
+    } catch {
+      const el = document.getElementById(inputId);
+      el.select();
+      document.execCommand('copy');
+    }
+    const orig = btn.textContent;
+    btn.textContent = 'Copied';
+    btn.classList.add('done');
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove('done');
+    }, 1800);
+  },
+
+  /* ── MODAL VIEWER ── */
+  openModal(idx) {
+    const list = HistoryStore.getAll();
+    const item = list[idx];
+    if (!item) return;
+
+    this.modalActiveUrl = item.url;
+    document.getElementById('modalTitle').textContent = item.filename || 'Image Details';
+    document.getElementById('modalImg').src = item.url;
+    document.getElementById('modalLnk').value = item.url;
+    document.getElementById('modalOpenBtn').href = item.url;
+
+    document.getElementById('modalBackdrop').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  },
+
+  closeModal(ev) {
+    if (ev.target.id === 'modalBackdrop') {
+      this.closeModalDirect();
+    }
+  },
+
+  closeModalDirect() {
+    document.getElementById('modalBackdrop').classList.remove('show');
+    document.body.style.overflow = '';
+    this.modalActiveUrl = null;
+  },
+
+  deleteModalItem() {
+    if (!this.modalActiveUrl) return;
+    HistoryStore.remove(this.modalActiveUrl);
+    this.closeModalDirect();
+    Toast.show('Item removed from history');
+  }
+};
+
+// Initialize app when DOM is ready
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
