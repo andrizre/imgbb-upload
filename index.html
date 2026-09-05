@@ -27,8 +27,10 @@
   --serif:'Source Serif 4','Georgia',serif;
   --sans:'Inter',-apple-system,'Segoe UI',sans-serif;
   --radius:8px;
+  --radius-sm:6px;
   --red:#e74c3c;
   --green:#2ecc71;
+  --blue:#3b82f6;
 }
 
 [data-theme="dark"]{
@@ -45,6 +47,7 @@
   --accent-hover:#e5e5e5;
   --btn-text:#0d0d0d;
   --input-bg:#141414;
+  --input-border:#2a2a2a;
   --error-bg:rgba(231,76,60,.08);
   --error-border:rgba(231,76,60,.22);
   --copy-done-bg:rgba(46,204,113,.12);
@@ -60,6 +63,10 @@
   --preview-bg:#111;
   --history-bg:#181818;
   --modal-backdrop:rgba(0,0,0,.75);
+  --badge-bg:#202020;
+  --badge-text:#a3a3a3;
+  --pill-bg:rgba(46,204,113,.12);
+  --pill-text:#2ecc71;
 }
 
 [data-theme="light"]{
@@ -76,6 +83,7 @@
   --accent-hover:#333333;
   --btn-text:#ffffff;
   --input-bg:#f5f5f5;
+  --input-border:#e0e0e0;
   --error-bg:#fef2f2;
   --error-border:#fecaca;
   --copy-done-bg:#f0fdf4;
@@ -91,6 +99,10 @@
   --preview-bg:#f5f5f5;
   --history-bg:#f5f5f5;
   --modal-backdrop:rgba(0,0,0,.4);
+  --badge-bg:#f0f0f0;
+  --badge-text:#666666;
+  --pill-bg:#e8f8f0;
+  --pill-text:#27ae60;
 }
 
 html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -148,7 +160,7 @@ body{
 .theme-toggle{
   width:32px;height:32px;
   border:1px solid var(--border);
-  border-radius:6px;
+  border-radius:var(--radius-sm);
   background:transparent;
   cursor:pointer;
   display:flex;align-items:center;justify-content:center;
@@ -263,9 +275,9 @@ main{
 }
 .file-card.show{display:flex}
 .file-card img{
-  width:44px;height:44px;
+  width:48px;height:48px;
   object-fit:cover;
-  border-radius:6px;
+  border-radius:var(--radius-sm);
   border:1px solid var(--border);
   flex-shrink:0;
   background:var(--input-bg);
@@ -278,18 +290,169 @@ main{
   overflow:hidden;
   text-overflow:ellipsis;
 }
+.fc-meta{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-top:2px;
+}
 .fc-size{font-size:.75rem;color:var(--text-tertiary)}
+.fc-badge{
+  font-size:.6875rem;
+  padding:1px 6px;
+  border-radius:4px;
+  background:var(--badge-bg);
+  color:var(--badge-text);
+  font-family:var(--mono);
+}
 .fc-remove{
   width:30px;height:30px;
   border:none;background:none;
   cursor:pointer;
   color:var(--text-tertiary);
   display:flex;align-items:center;justify-content:center;
-  border-radius:6px;
+  border-radius:var(--radius-sm);
   transition:background .15s,color .15s;
   flex-shrink:0;
 }
 .fc-remove:hover{background:var(--remove-hover-bg);color:var(--red)}
+
+/* ── COMPRESS SETTINGS BOX ── */
+.compress-box{
+  display:none;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  margin-top:12px;
+  transition:border-color .15s;
+}
+.compress-box.show{display:block}
+
+.compress-toggle-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  user-select:none;
+}
+.compress-toggle-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:.8125rem;
+  font-weight:500;
+}
+.compress-toggle-label svg{
+  width:16px;height:16px;color:var(--text-secondary);flex-shrink:0;
+}
+.switch{
+  position:relative;
+  display:inline-block;
+  width:36px;
+  height:20px;
+}
+.switch input{opacity:0;width:0;height:0}
+.slider{
+  position:absolute;cursor:pointer;
+  inset:0;
+  background-color:var(--border);
+  transition:.2s;
+  border-radius:20px;
+}
+.slider:before{
+  position:absolute;content:"";
+  height:14px;width:14px;
+  left:3px;bottom:3px;
+  background-color:#fff;
+  transition:.2s;
+  border-radius:50%;
+}
+[data-theme="dark"] .slider:before{background-color:#0d0d0d}
+input:checked + .slider{background-color:var(--accent)}
+input:checked + .slider:before{
+  transform:translateX(16px);
+  background-color:var(--btn-text);
+}
+
+.compress-body{
+  display:none;
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--border);
+  animation:fadeIn .2s ease;
+}
+.compress-body.open{display:block}
+
+.compress-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.setting-item{display:flex;flex-direction:column;gap:5px}
+.setting-label{
+  font-size:.6875rem;
+  font-weight:500;
+  color:var(--text-tertiary);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.setting-select{
+  width:100%;
+  padding:7px 10px;
+  font-size:.8125rem;
+  font-family:var(--sans);
+  background:var(--input-bg);
+  border:1px solid var(--input-border);
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  outline:none;
+  cursor:pointer;
+  transition:border-color .15s;
+}
+.setting-select:focus{border-color:var(--border-focus)}
+
+.custom-range-wrap{
+  grid-column:1 / -1;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:4px;
+}
+.range-header{
+  display:flex;
+  justify-content:space-between;
+  font-size:.75rem;
+  color:var(--text-secondary);
+}
+.range-header span:last-child{
+  font-family:var(--mono);
+  font-weight:600;
+  color:var(--text);
+}
+.range-input{
+  width:100%;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+
+.compress-preview-pill{
+  margin-top:12px;
+  padding:8px 12px;
+  background:var(--pill-bg);
+  color:var(--pill-text);
+  border-radius:var(--radius-sm);
+  font-size:.75rem;
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.compress-preview-pill span:last-child{
+  font-family:var(--mono);
+  font-weight:600;
+}
 
 /* ── URL INPUT ── */
 .url-row{display:flex;gap:8px}
@@ -674,6 +837,8 @@ main{
   .file-card img{width:40px;height:40px}
   .fc-name{font-size:.8rem}
 
+  .compress-grid{grid-template-columns:1fr}
+
   .url-row{flex-direction:column}
   .url-row .btn{width:100%}
 
@@ -760,15 +925,81 @@ main{
     </div>
     <p class="shortcut-hint" id="shortcutHint">Press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste from clipboard</p>
 
+    <!-- FILE PREVIEW CARD -->
     <div class="file-card" id="fileCard">
       <img id="fileThumb" src="" alt="Thumbnail">
       <div class="fc-info">
         <div class="fc-name" id="fileName"></div>
-        <div class="fc-size" id="fileSize"></div>
+        <div class="fc-meta">
+          <span class="fc-size" id="fileSize"></span>
+          <span class="fc-badge" id="fileDim"></span>
+        </div>
       </div>
       <button class="fc-remove" onclick="App.clearFile()" title="Remove file" aria-label="Remove selected file">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
+    </div>
+
+    <!-- COMPRESSION OPTIONS BOX -->
+    <div class="compress-box" id="compressBox">
+      <div class="compress-toggle-row" onclick="CompressUI.toggleCompress(event)">
+        <div class="compress-toggle-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>
+          <span>Compress image before upload</span>
+        </div>
+        <label class="switch" onclick="event.stopPropagation()">
+          <input type="checkbox" id="compressToggle" onchange="CompressUI.onToggleChange()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="compress-body" id="compressBody">
+        <div class="compress-grid">
+          <div class="setting-item">
+            <label class="setting-label">Preset Mode</label>
+            <select class="setting-select" id="compressPreset" onchange="CompressUI.onPresetChange()">
+              <option value="recommended" selected>Recommended (75% Quality, 1920px)</option>
+              <option value="high">High Quality (85% Quality, 2560px)</option>
+              <option value="small">Small File (50% Quality, 1280px)</option>
+              <option value="extreme">Extreme Small (30% Quality, 800px)</option>
+              <option value="custom">Custom Settings&hellip;</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label class="setting-label">Format Output</label>
+            <select class="setting-select" id="compressFormat" onchange="CompressUI.updateEstimate()">
+              <option value="original" selected>Auto (Same as Original)</option>
+              <option value="image/jpeg">JPEG (.jpg)</option>
+              <option value="image/webp">WEBP (.webp &mdash; Best ratio)</option>
+            </select>
+          </div>
+
+          <div class="setting-item" id="maxResWrap" style="display:none;">
+            <label class="setting-label">Max Resolution</label>
+            <select class="setting-select" id="compressMaxDim" onchange="CompressUI.updateEstimate()">
+              <option value="original">Original Dimensions</option>
+              <option value="2560">Max 2560px (2K)</option>
+              <option value="1920" selected>Max 1920px (Full HD)</option>
+              <option value="1280">Max 1280px (HD)</option>
+              <option value="800">Max 800px (Web)</option>
+            </select>
+          </div>
+
+          <div class="custom-range-wrap" id="customRangeWrap" style="display:none;">
+            <div class="range-header">
+              <span>Quality Level</span>
+              <span id="qualityVal">75%</span>
+            </div>
+            <input type="range" class="range-input" id="compressQuality" min="10" max="100" value="75" oninput="CompressUI.onQualitySlider()">
+          </div>
+        </div>
+
+        <div class="compress-preview-pill" id="compressPill">
+          <span>Estimated Size:</span>
+          <span id="compressEstText">&mdash;</span>
+        </div>
+      </div>
     </div>
 
     <button class="btn btn-primary btn-full" id="btnUploadFile" disabled onclick="App.uploadFile()">Upload</button>
@@ -896,7 +1127,7 @@ main{
  * ─────────────────────────────────────────────────────────
  */
 
-/* ── 1. STORAGE LAYER (Safe, isolated, validated) ── */
+/* ── 1. STORAGE LAYER ── */
 const Storage = {
   get(key, fallback = null) {
     try {
@@ -938,7 +1169,217 @@ const ThemeManager = {
   }
 };
 
-/* ── 3. HISTORY STORE (Handles uploads metadata) ── */
+/* ── 3. IMAGE COMPRESSOR ENGINE ── */
+const ImageCompressor = {
+  async process(file, options = {}) {
+    // If SVG or animated GIF, don't re-encode unless forced
+    if (file.type === 'image/svg+xml' || (file.type === 'image/gif' && options.format === 'original')) {
+      return { blob: file, filename: file.name, size: file.size, compressed: false };
+    }
+
+    const {
+      quality = 0.75,
+      maxDimension = 1920,
+      format = 'original'
+    } = options;
+
+    const img = await this.loadImage(file);
+    let { width, height } = img;
+
+    // Scale dimensions proportionally if larger than maxDimension
+    if (maxDimension && maxDimension !== 'original' && (width > maxDimension || height > maxDimension)) {
+      if (width > height) {
+        height = Math.round((height * maxDimension) / width);
+        width = Number(maxDimension);
+      } else {
+        width = Math.round((width * maxDimension) / height);
+        height = Number(maxDimension);
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { alpha: format !== 'image/jpeg' });
+
+    // Fill white background for JPEG conversions
+    let targetMime = format === 'original' ? file.type : format;
+    if (!targetMime || targetMime === 'image/png') {
+      // Keep PNG if original is PNG and format is auto
+      targetMime = file.type;
+    }
+    if (targetMime === 'image/jpeg') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    ctx.drawImage(img, 0, 0, width, height);
+
+    // Convert canvas to Blob
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob((b) => resolve(b), targetMime, quality);
+    });
+
+    if (!blob) {
+      return { blob: file, filename: file.name, size: file.size, compressed: false };
+    }
+
+    // Determine clean filename
+    let outName = file.name;
+    const dotIdx = outName.lastIndexOf('.');
+    const baseName = dotIdx !== -1 ? outName.substring(0, dotIdx) : outName;
+    if (targetMime === 'image/webp') outName = baseName + '.webp';
+    else if (targetMime === 'image/jpeg') outName = baseName + '.jpg';
+
+    return {
+      blob,
+      filename: outName,
+      size: blob.size,
+      width,
+      height,
+      compressed: true,
+      originalSize: file.size,
+      ratio: Math.round(((file.size - blob.size) / file.size) * 100)
+    };
+  },
+
+  loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = (e) => {
+        URL.revokeObjectURL(url);
+        reject(e);
+      };
+      img.src = url;
+    });
+  }
+};
+
+/* ── 4. COMPRESSION UI CONTROLLER ── */
+const CompressUI = {
+  activeFile: null,
+  rawDimensions: { width: 0, height: 0 },
+  estimateTimer: null,
+
+  init(file, imgElement) {
+    this.activeFile = file;
+    this.rawDimensions = {
+      width: imgElement.naturalWidth || 0,
+      height: imgElement.naturalHeight || 0
+    };
+
+    const box = document.getElementById('compressBox');
+    box.classList.add('show');
+    this.updateEstimate();
+  },
+
+  reset() {
+    this.activeFile = null;
+    this.rawDimensions = { width: 0, height: 0 };
+    document.getElementById('compressBox').classList.remove('show');
+    document.getElementById('compressBody').classList.remove('open');
+    document.getElementById('compressToggle').checked = false;
+  },
+
+  toggleCompress(ev) {
+    const t = document.getElementById('compressToggle');
+    t.checked = !t.checked;
+    this.onToggleChange();
+  },
+
+  onToggleChange() {
+    const checked = document.getElementById('compressToggle').checked;
+    const body = document.getElementById('compressBody');
+    body.classList.toggle('open', checked);
+    if (checked) this.updateEstimate();
+  },
+
+  onPresetChange() {
+    const val = document.getElementById('compressPreset').value;
+    const customWrap = document.getElementById('customRangeWrap');
+    const resWrap = document.getElementById('maxResWrap');
+
+    if (val === 'custom') {
+      customWrap.style.display = 'flex';
+      resWrap.style.display = 'flex';
+    } else {
+      customWrap.style.display = 'none';
+      resWrap.style.display = 'none';
+    }
+    this.updateEstimate();
+  },
+
+  onQualitySlider() {
+    const val = document.getElementById('compressQuality').value;
+    document.getElementById('qualityVal').textContent = val + '%';
+    clearTimeout(this.estimateTimer);
+    this.estimateTimer = setTimeout(() => this.updateEstimate(), 200);
+  },
+
+  getOptions() {
+    const preset = document.getElementById('compressPreset').value;
+    const format = document.getElementById('compressFormat').value;
+
+    let quality = 0.75;
+    let maxDimension = 1920;
+
+    switch (preset) {
+      case 'high':
+        quality = 0.85;
+        maxDimension = 2560;
+        break;
+      case 'small':
+        quality = 0.50;
+        maxDimension = 1280;
+        break;
+      case 'extreme':
+        quality = 0.30;
+        maxDimension = 800;
+        break;
+      case 'custom':
+        quality = Number(document.getElementById('compressQuality').value) / 100;
+        const maxVal = document.getElementById('compressMaxDim').value;
+        maxDimension = maxVal === 'original' ? 'original' : Number(maxVal);
+        break;
+      default: // recommended
+        quality = 0.75;
+        maxDimension = 1920;
+    }
+
+    return { quality, maxDimension, format };
+  },
+
+  async updateEstimate() {
+    if (!this.activeFile || !document.getElementById('compressToggle').checked) return;
+
+    const estText = document.getElementById('compressEstText');
+    estText.textContent = 'Calculating...';
+
+    try {
+      const opts = this.getOptions();
+      const result = await ImageCompressor.process(this.activeFile, opts);
+
+      const origStr = App.formatSize(this.activeFile.size);
+      const compStr = App.formatSize(result.size);
+      const ratio = result.ratio;
+
+      if (ratio > 0) {
+        estText.textContent = origStr + ' → ' + compStr + ' (-' + ratio + '%)';
+      } else {
+        estText.textContent = compStr + ' (No reduction)';
+      }
+    } catch (e) {
+      estText.textContent = 'Ready to compress';
+    }
+  }
+};
+
+/* ── 5. HISTORY STORE ── */
 const HistoryStore = {
   KEY: 'img_hist',
   MAX_ITEMS: 30,
@@ -946,7 +1387,6 @@ const HistoryStore = {
   getAll() {
     const raw = Storage.get(this.KEY, []);
     if (!Array.isArray(raw)) return [];
-    // Sanitize and validate items
     return raw.filter(item => item && typeof item.url === 'string' && item.url.startsWith('http'));
   },
 
@@ -959,7 +1399,6 @@ const HistoryStore = {
       size: typeof entry.size === 'number' ? entry.size : null,
       ts: Date.now()
     };
-    // Deduplicate by URL
     const list = this.getAll().filter(x => x.url !== item.url);
     list.unshift(item);
     if (list.length > this.MAX_ITEMS) list.length = this.MAX_ITEMS;
@@ -1002,7 +1441,6 @@ const HistoryStore = {
   },
 
   handleBroken(imgEl, url) {
-    // Gracefully remove broken image from storage and DOM
     const parent = imgEl.closest('.history-item');
     if (parent) parent.remove();
     const list = this.getAll().filter(x => x.url !== url);
@@ -1013,7 +1451,7 @@ const HistoryStore = {
   }
 };
 
-/* ── 4. TOAST NOTIFICATION ── */
+/* ── 6. TOAST NOTIFICATION ── */
 const Toast = {
   timer: null,
   show(msg) {
@@ -1025,7 +1463,7 @@ const Toast = {
   }
 };
 
-/* ── 5. MAIN APPLICATION LOGIC ── */
+/* ── 7. MAIN APPLICATION LOGIC ── */
 const App = {
   API: 'https://api.saipulanuar.eu.org/api/tools/upload',
   currentFile: null,
@@ -1096,9 +1534,20 @@ const App = {
     document.getElementById('fileName').textContent = f.name;
     document.getElementById('fileSize').textContent = this.formatSize(f.size);
 
+    const thumb = document.getElementById('fileThumb');
     const reader = new FileReader();
     reader.onload = e => {
-      document.getElementById('fileThumb').src = e.target.result;
+      thumb.src = e.target.result;
+      thumb.onload = () => {
+        const dimEl = document.getElementById('fileDim');
+        if (thumb.naturalWidth && thumb.naturalHeight) {
+          dimEl.textContent = thumb.naturalWidth + ' × ' + thumb.naturalHeight;
+          dimEl.style.display = 'inline-block';
+        } else {
+          dimEl.style.display = 'none';
+        }
+        CompressUI.init(f, thumb);
+      };
     };
     reader.readAsDataURL(f);
 
@@ -1115,6 +1564,7 @@ const App = {
     document.getElementById('dropZone').style.display = '';
     document.getElementById('shortcutHint').style.display = '';
     document.getElementById('btnUploadFile').disabled = true;
+    CompressUI.reset();
     this.hideError();
   },
 
@@ -1126,27 +1576,46 @@ const App = {
 
   async uploadFile() {
     if (!this.currentFile) return;
+
+    let uploadPayload = this.currentFile;
+    let finalFileName = this.currentFile.name;
+    let finalSize = this.currentFile.size;
+
+    // Check if compression is enabled
+    const compressEnabled = document.getElementById('compressToggle').checked;
+    if (compressEnabled) {
+      this.setLoading(true, 'Compressing image&hellip;');
+      try {
+        const compResult = await ImageCompressor.process(this.currentFile, CompressUI.getOptions());
+        uploadPayload = compResult.blob;
+        finalFileName = compResult.filename;
+        finalSize = compResult.size;
+      } catch (err) {
+        console.warn('Compression failed, uploading original:', err);
+      }
+    }
+
     this.setLoading(true, 'Uploading file&hellip;');
     this.hideError();
 
     try {
       const fd = new FormData();
-      fd.append('image', this.currentFile);
+      fd.append('image', uploadPayload, finalFileName);
 
       const r = await fetch(this.API, { method: 'POST', body: fd });
       const d = await r.json();
 
       if (d.status && d.result?.url) {
-        return this.showResult(d.result, this.currentFile.name, this.currentFile.size);
+        return this.showResult(d.result, finalFileName, finalSize);
       }
 
-      // Fallback: convert file to Base64 and send via GET ?url=
-      const b64 = await this.toDataURL(this.currentFile);
+      // Fallback: convert file/blob to Base64 and send via GET ?url=
+      const b64 = await this.toDataURL(uploadPayload);
       const r2 = await fetch(this.API + '?url=' + encodeURIComponent(b64));
       const d2 = await r2.json();
 
       if (d2.status && d2.result?.url) {
-        return this.showResult(d2.result, this.currentFile.name, this.currentFile.size);
+        return this.showResult(d2.result, finalFileName, finalSize);
       }
 
       const errMsg = typeof d2.result === 'string' ? d2.result :
@@ -1184,12 +1653,12 @@ const App = {
     }
   },
 
-  toDataURL(file) {
+  toDataURL(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
       reader.onerror = reject;
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(blob);
     });
   },
 

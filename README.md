@@ -8,6 +8,16 @@ Dibuat oleh [**andrizre**](https://github.com/andrizre).
 
 ## ✨ Fitur Utama
 
+- 🗜️ **Kompresi Gambar Otomatis & Kustom (Client-Side Canvas)**:
+  - Opsi kompres ukuran MB/KB langsung di browser sebelum diunggah ke server.
+  - **Preset Cepat**:
+    - *Recommended* (75% Quality, Maks 1920px Full HD)
+    - *High Quality* (85% Quality, Maks 2560px 2K)
+    - *Small File* (50% Quality, Maks 1280px HD)
+    - *Extreme Small* (30% Quality, Maks 800px)
+  - **Kustomisasi Penuh**: Pengatur slider kualitas (10%–100%) dan pembatas dimensi resolusi maksimal.
+  - **Konversi Format**: Auto / JPEG / WEBP (rasio kompresi terbaik).
+  - **Live Size Estimator**: Menampilkan estimasi ukuran sebelum dan sesudah kompresi beserta persentase penghematan (misal: `4.2 MB → 450 KB (-89%)`).
 - 📁 **Upload File Lokal** — Dukungan *Drag & Drop*, file picker, hingga 32 MB (PNG, JPG, GIF, WEBP, SVG, BMP).
 - 🔗 **Upload dari URL** — Cukup tempel tautan gambar publik untuk diunggah langsung ke IMGBB.
 - 📋 **Paste Clipboard (`Ctrl+V`)** — Langsung tempel tangkapan layar (screenshot) dari clipboard tanpa perlu menyimpan file terlebih dahulu.
@@ -37,7 +47,7 @@ https://api.saipulanuar.eu.org/api/tools/upload
 ### Metode Request:
 1. **POST (Multipart Form)**
    - Header: `Content-Type: multipart/form-data`
-   - Body field: `image` (File binary)
+   - Body field: `image` (File binary / Compressed Blob)
 2. **GET (URL Parameter)**
    - Endpoint: `https://api.saipulanuar.eu.org/api/tools/upload?url=<IMAGE_URL>`
    - Mendukung URL gambar publik maupun Base64 Data URI sebagai fallback.
@@ -96,7 +106,7 @@ Website ini siap di-deploy secara instan ke:
 
 ```text
 imgbb-upload/
-├── index.html   # Seluruh UI, Styling, dan Logika Aplikasi (Single File)
+├── index.html   # Seluruh UI, Styling, Engine Kompresi, dan Logika Aplikasi (Single File)
 └── README.md    # Dokumentasi proyek
 ```
 
@@ -105,26 +115,32 @@ imgbb-upload/
 ## 🛠️ Arsitektur Logika Kode
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                        App (Core)                           │
-│  ├─ switchMode()        ├─ handleSelectedFile()             │
-│  ├─ uploadFile() (POST + Base64 Fallback)                   │
-│  ├─ uploadUrl()         ├─ showResult() / reset()           │
-│  └─ openModal() / deleteModalItem()                         │
-└──────────────┬──────────────────────────────┬───────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│                               App (Core)                               │
+│  ├─ switchMode()        ├─ handleSelectedFile()                        │
+│  ├─ uploadFile() (Compress Engine ➔ POST Multipart ➔ Base64 Fallback) │
+│  ├─ uploadUrl()         ├─ showResult() / reset()                      │
+│  └─ openModal() / deleteModalItem()                                    │
+└──────────────┬──────────────────────────────┬──────────────────────────┘
                │                              │
-┌──────────────▼──────────────┐┌──────────────▼───────────────┐
-│     ThemeManager (Tema)     ││    HistoryStore (Riwayat)    │
-│  ├─ init() / toggle()       ││  ├─ getAll() / add()         │
-│  └─ Storage('theme')        ││  ├─ remove() / clear()       │
-└──────────────┬──────────────┘│  ├─ handleBroken() (Auto-fix)│
-               │               │  └─ render()                 │
-┌──────────────▼───────────────┴──────────────▼───────────────┐
-│              Storage Layer (Safe Storage Wrapper)           │
-│  ├─ get(key, fallback) — try/catch & JSON parse validasi     │
-│  ├─ set(key, val)      — anti-quota error & serialize        │
-│  └─ remove(key)        — pembersihan kunci aman             │
-└─────────────────────────────────────────────────────────────┘
+┌──────────────▼──────────────┐┌──────────────▼──────────────────────────┐
+│     ThemeManager (Tema)     ││          ImageCompressor (Engine)       │
+│  ├─ init() / toggle()       ││  ├─ process(file, options) (Canvas API) │
+│  └─ Storage('theme')        ││  ├─ Scale dimensions & Quality Slider   │
+└──────────────┬──────────────┘│  └─ Live Size Estimation Pill           │
+               │               └──────────────┬──────────────────────────┘
+┌──────────────▼──────────────────────────────▼──────────────────────────┐
+│                         HistoryStore (Riwayat)                         │
+│  ├─ getAll() / add()  ├─ remove() / clear()                            │
+│  ├─ handleBroken() (Auto-cleanup dead links) ├─ render()               │
+└──────────────────────────────┬─────────────────────────────────────────┘
+                               │
+┌──────────────────────────────▼─────────────────────────────────────────┐
+│                   Storage Layer (Safe Storage Wrapper)                 │
+│  ├─ get(key, fallback) — try/catch & JSON parse validasi                │
+│  ├─ set(key, val)      — anti-quota error & serialize                   │
+│  └─ remove(key)        — pembersihan kunci aman                        │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
